@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Last Thing... 💌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --powder-blue: #d8ebff;
+      --lavender: #e6dcfb;
+      --lavender-mid: #cbb8f4;
+      --soft-purple: #8e70c7;
+      --deep-plum: #4d3a70;
+      --blush-pink: #fde1eb;
+      --blush-mid: #f7b3cc;
+      --ivory: #fffdf8;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Quicksand', 'Nunito', system-ui, -apple-system, sans-serif;
+      --font-hand: 'Caveat', 'Segoe Script', cursive;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: var(--font-body);
+      color: var(--deep-plum);
+      background: var(--ivory);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body { opacity: 0; animation: pageFadeIn 0.7s ease forwards; }
+    body.is-leaving { transition: opacity 0.4s ease; opacity: 0; }
+
+    .final-room {
+      position: relative;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(24px, 4vw, 44px) 16px 40px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 253, 248, 0.9) 0%, transparent 62%),
+        linear-gradient(180deg, #dcecff 0%, #eae0fa 46%, #fde3ec 84%, #f8efe4 100%);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .final-room::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(142, 112, 199, 0.1) 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+      pointer-events: none;
+      z-index: -3;
+    }
+
+    .ambient-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .twinkle {
+      position: absolute;
+      font-size: 15px;
+      opacity: 0.68;
+      animation: twinkle 3.6s ease-in-out infinite;
+    }
+
+    .butterfly {
+      position: absolute;
+      font-size: 21px;
+      opacity: 0.8;
+      animation: butterflyDrift 20s ease-in-out infinite alternate;
+    }
+
+    /* =========================================================
+       OPENING ENVELOPE SEQUENCE
+       ========================================================= */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      background: linear-gradient(180deg, #dcecff 0%, #eae0fa 50%, #fde3ec 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    .intro-overlay.is-done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-env {
+      position: relative;
+      width: 230px;
+      height: 158px;
+      animation: envFloatIn 0.85s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+    }
+
+    .env-back {
+      position: absolute; inset: 0;
+      background: linear-gradient(155deg, #fffdf8 0%, #f9e8dd 100%);
+      border: 3px solid #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 44px rgba(93, 68, 134, 0.2);
+    }
+
+    .env-letter-peek {
+      position: absolute;
+      left: 18px; right: 18px; bottom: 16px; height: 118px;
+      background: #ffffff;
+      border: 2px solid #e6dcfb;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-hand);
+      font-size: 1.5rem;
+      color: var(--soft-purple);
+      z-index: 2;
+      transition: transform 0.75s cubic-bezier(0.22, 1.25, 0.36, 1) 0.2s;
+    }
+
+    .env-front {
+      position: absolute; inset: 0;
+      border-radius: 16px;
+      background: linear-gradient(180deg, transparent 36%, #fde1eb 36%, #f6cfe0 100%);
+      border: 3px solid #ffffff;
+      z-index: 3;
+    }
+
+    .env-flap {
+      position: absolute; top: 0; left: 0; right: 0; height: 90px;
+      background: linear-gradient(180deg, #fffaf4 0%, #f7dce8 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      z-index: 4;
+      transition: transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1);
+    }
+
+    .intro-env.is-open .env-flap { transform: rotateX(165deg); z-index: 1; }
+    .intro-env.is-open .env-letter-peek { transform: translateY(-68px); }
+
+    /* =========================================================
+       FINAL LETTER PAPER
+       ========================================================= */
+    .final-container {
+      position: relative;
+      z-index: 5;
+      width: min(620px, 95vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(28px) scaleY(0.86);
+      transition:
+        opacity 0.75s ease,
+        transform 0.8s cubic-bezier(0.22, 1.18, 0.36, 1);
+    }
+
+    .final-container.is-revealed {
+      opacity: 1;
+      transform: translateY(0) scaleY(1);
+    }
+
+    .final-heading {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 5vw, 2.9rem);
+      color: var(--deep-plum);
+      text-align: center;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.85);
+      margin-bottom: 18px;
+    }
+
+    .stationery-card {
+      position: relative;
+      width: 100%;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 33px,
+          rgba(203, 184, 244, 0.24) 33px,
+          rgba(203, 184, 244, 0.24) 34px
+        ),
+        #fffdf9;
+      border: 3px solid #ffffff;
+      border-radius: 26px;
+      padding: clamp(26px, 5vw, 40px) clamp(22px, 5vw, 38px);
+      box-shadow:
+        0 24px 56px rgba(93, 68, 134, 0.16),
+        0 4px 14px rgba(235, 139, 176, 0.12);
+    }
+
+    /* Washi tape & decorative corner illustrations */
+    .stationery-card::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 96px;
+      height: 22px;
+      background: rgba(216, 235, 255, 0.88);
+      border-left: 2px dotted rgba(255, 255, 255, 0.9);
+      border-right: 2px dotted rgba(255, 255, 255, 0.9);
+      border-radius: 4px;
+    }
+
+    .corner-charm {
+      position: absolute;
+      font-size: 1.6rem;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(93, 68, 134, 0.14));
+    }
+
+    .cc-tl { top: 14px; left: 16px; }
+    .cc-tr { top: 14px; right: 16px; }
+    .cc-bl { bottom: 14px; left: 16px; }
+    .cc-br { bottom: 14px; right: 16px; }
+
+    .final-message {
+      font-family: var(--font-body);
+      font-size: clamp(1rem, 2.4vw, 1.12rem);
+      font-weight: 600;
+      line-height: 1.72;
+      color: #4f3b74;
+      white-space: pre-line;
+      text-align: left;
+      margin: 6px 0 22px;
+    }
+
+    .closing-line {
+      font-family: var(--font-hand);
+      font-size: clamp(1.45rem, 3.6vw, 1.75rem);
+      text-align: center;
+      color: #8e70c7;
+      padding-top: 14px;
+      border-top: 1.5px dashed rgba(203, 184, 244, 0.55);
+    }
+
+    .back-gifts-link {
+      margin-top: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.78);
+      border: 1.5px solid rgba(181, 156, 226, 0.4);
+      color: #7d63aa;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .back-gifts-link:hover {
+      background: #ffffff;
+      transform: translateX(-2px);
+    }
+
+    .celebration-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    .sparkle-drop {
+      position: fixed;
+      opacity: 0;
+      animation: sparkleBurst 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pageFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes envFloatIn {
+      0% { opacity: 0; transform: translateY(34px) scale(0.9); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 0.95; transform: scale(1.18); }
+    }
+    @keyframes butterflyDrift {
+      0% { transform: translate(0, 0) rotate(-6deg); }
+      50% { transform: translate(34px, -18px) rotate(8deg); }
+      100% { transform: translate(62px, 10px) rotate(-4deg); }
+    }
+    @keyframes sparkleBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.5) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(180deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.15s !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Opening Envelope Animation -->
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-env" id="introEnv">
+      <div class="env-back"></div>
+      <div class="env-letter-peek">for youuu ♡</div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+    </div>
+  </div>
+
+  <div class="celebration-layer" id="celebrationLayer" aria-hidden="true"></div>
+
+  <main class="final-room">
+    <div class="ambient-layer" aria-hidden="true">
+      <span class="twinkle" style="top:12%;left:14%;">✦</span>
+      <span class="twinkle" style="top:18%;right:14%;animation-delay:0.8s;">✨</span>
+      <span class="twinkle" style="top:72%;left:10%;animation-delay:1.4s;">✦</span>
+      <span class="twinkle" style="top:76%;right:12%;animation-delay:0.5s;">✨</span>
+      <span class="butterfly" style="top:20%;left:9%;">🦋</span>
+      <span class="butterfly" style="top:54%;right:8%;animation-delay:2.8s;">🦋</span>
+    </div>
+
+    <section class="final-container" id="finalContainer">
+      <h1 class="final-heading">ONE LAST THING... 💌</h1>
+
+      <article class="stationery-card">
+        <span class="corner-charm cc-tl" aria-hidden="true">🌸</span>
+        <span class="corner-charm cc-tr" aria-hidden="true">✨</span>
+        <span class="corner-charm cc-bl" aria-hidden="true">🌷</span>
+        <span class="corner-charm cc-br" aria-hidden="true">🎀</span>
+
+        <p class="final-message" id="finalMessage"></p>
+        <p class="closing-line">That's the end... or maybe just the start of more memories! 🌷</p>
+      </article>
+
+      <a href="surprise.html" class="back-gifts-link" id="backGiftsLink">← Back to the gifts</a>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      /* =========================================================
+         EDITABLE FINAL MESSAGE (Personalize anytime!)
+         ========================================================= */
+      const FINAL_MESSAGE = `Heyyy! 🥹 You made it to the end!!
+
+I hope all these little surprises made you smile, even if just for a moment. I wanted to make something different instead of sending you just another ordinary message.
+
+You deserve happiness, good days, lots of laughter and all the little things that make life better. Never forget that, okay? 💗
+
+And that's ittt! You've officially opened every gift. I hope you liked them hehe. Love you🎀`;
+
+      const finalMessageEl = document.getElementById("finalMessage");
+      const introOverlay = document.getElementById("introOverlay");
+      const introEnv = document.getElementById("introEnv");
+      const finalContainer = document.getElementById("finalContainer");
+      const celebrationLayer = document.getElementById("celebrationLayer");
+      const backGiftsLink = document.getElementById("backGiftsLink");
+
+      finalMessageEl.textContent = FINAL_MESSAGE;
+
+      function spawnFinalSparkles() {
+        const glyphs = ["✨", "🌷", "💗", "⭐", "🎀", "🦋"];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        for (let i = 0; i < 24; i++) {
+          const s = document.createElement("span");
+          s.className = "sparkle-drop";
+          s.style.left = cx + "px";
+          s.style.top = cy + "px";
+          const angle = (Math.PI * 2 * i) / 24;
+          const dist = 90 + Math.random() * 140;
+          s.style.setProperty("--tx", (Math.cos(angle) * dist).toFixed(1) + "px");
+          s.style.setProperty("--ty", (Math.sin(angle) * dist - 20).toFixed(1) + "px");
+          s.textContent = glyphs[i % glyphs.length];
+          s.style.fontSize = (15 + Math.round(Math.random() * 9)) + "px";
+          celebrationLayer.appendChild(s);
+          s.addEventListener("animationend", () => s.remove(), { once: true });
+        }
+      }
+
+      function revealLetter() {
+        introOverlay.classList.add("is-done");
+        finalContainer.classList.add("is-revealed");
+        setTimeout(spawnFinalSparkles, 480);
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        revealLetter();
+      } else {
+        setTimeout(() => introEnv.classList.add("is-open"), 400);
+        setTimeout(revealLetter, 1550);
+      }
+
+      backGiftsLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.body.classList.add("is-leaving");
+        setTimeout(() => {
+          window.location.href = "surprise.html";
+        }, 380);
+      });
+    })();
+  </script>
+</body>
+</html>
